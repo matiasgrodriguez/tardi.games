@@ -3,7 +3,6 @@ import { BOARD_SIZE } from './mazer-geometry.js'
 var GRID_SIZE = BOARD_SIZE + 2
 var INNER_GRID_SIZE = 3
 var BASE_GRAY = 50
-var CELL_GAP = 0
 var LASER_AMBER = { r: 255, g: 176, b: 0 }
 var LASER_AMBER_RGB = 'rgb(255,176,0)'
 var LASER_HISTORY = { r: 115, g: 80, b: 12 }
@@ -58,10 +57,13 @@ export function createMazerBoard(options) {
   function buildStaticBoard() {
     var y
     var x
+    var cell
 
     for (y = -1; y <= BOARD_SIZE; y += 1) {
       for (x = -1; x <= BOARD_SIZE; x += 1) {
-        root.appendChild(createStaticCell(x, y))
+        cell = createStaticCell(x, y)
+        placeCell(cell, x + 1, y + 1, GRID_SIZE)
+        root.appendChild(cell)
       }
     }
   }
@@ -127,10 +129,19 @@ export function createMazerBoard(options) {
     for (innerY = 0; innerY < INNER_GRID_SIZE; innerY += 1) {
       for (innerX = 0; innerX < INNER_GRID_SIZE; innerX += 1) {
         inner = createNode('span', 'mazer-inner-cell')
+        placeCell(inner, innerX, innerY, INNER_GRID_SIZE)
         record.innerCells.push(inner)
         record.node.appendChild(inner)
       }
     }
+  }
+
+  function placeCell(node, column, row, cellsPerSide) {
+    var size = 100 / cellsPerSide
+    node.style.left = column * size + '%'
+    node.style.top = row * size + '%'
+    node.style.width = size + '%'
+    node.style.height = size + '%'
   }
 
   function updateAllCells() {
@@ -412,17 +423,15 @@ export function createMazerBoard(options) {
 
     lastParentWidth = width
     lastParentHeight = height
-    availableSize = Math.min(width, height) - (CELL_GAP * (GRID_SIZE - 1))
+    availableSize = Math.min(width, height)
     cellSize = Math.floor(availableSize / GRID_SIZE)
     if (cellSize < 1) {
       cellSize = 1
     }
-    boardSize = (cellSize * GRID_SIZE) + (CELL_GAP * (GRID_SIZE - 1))
+    boardSize = cellSize * GRID_SIZE
 
     root.style.width = boardSize + 'px'
     root.style.height = boardSize + 'px'
-    root.style.gridTemplateColumns = repeatCss(GRID_SIZE, cellSize + 'px')
-    root.style.gridTemplateRows = repeatCss(GRID_SIZE, cellSize + 'px')
     lastCellSize = cellSize
     needsResize = false
   }
@@ -1048,17 +1057,6 @@ export function createMazerBoard(options) {
     return value ? '1' : '0'
   }
 
-  function repeatCss(count, value) {
-    var output = []
-    var position
-
-    for (position = 0; position < count; position += 1) {
-      output.push(value)
-    }
-
-    return output.join(' ')
-  }
-
   function createNode(tagName, className) {
     var node = document.createElement(tagName)
     node.className = className
@@ -1080,14 +1078,14 @@ function installMazerBoardStyles() {
   var style = document.createElement('style')
   style.id = 'mazer-board-styles'
   style.textContent =
-    '.mazer-board{display:grid;gap:0;align-content:center;justify-content:center;margin:0 auto;max-width:100%;max-height:100%;box-sizing:border-box;background:transparent}' +
-    '.mazer-board-corner,.mazer-board-edge,.mazer-cell{position:relative;box-sizing:border-box;min-width:0;min-height:0}' +
+    '.mazer-board{position:relative;margin:0 auto;max-width:100%;max-height:100%;box-sizing:border-box;background:transparent}' +
+    '.mazer-board-corner,.mazer-edge-target,.mazer-cell{position:absolute;box-sizing:border-box}' +
     '.mazer-board-corner{background:transparent}' +
-    '.mazer-edge-target{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:0;width:100%;height:100%;margin:0;border:1px solid #020617;border-radius:0;padding:0;overflow:hidden;background:#020617;color:transparent;font-size:0rem;line-height:0;box-sizing:border-box;-webkit-appearance:none;appearance:none;transition:filter 120ms ease,box-shadow 120ms ease}' +
+    '.mazer-edge-target{margin:0;border:1px solid #020617;border-radius:0;padding:0;overflow:hidden;background:#020617;color:transparent;font-size:0rem;line-height:0;-webkit-appearance:none;appearance:none;transition:filter 120ms ease,box-shadow 120ms ease}' +
     'button.mazer-edge-target:hover,button.mazer-edge-target:focus-visible{filter:brightness(1.28);box-shadow:inset 0 0 0 2px rgba(255,176,0,.95),0 0 10px rgba(255,143,0,.8),0 0 18px rgba(255,111,0,.5);outline:none;z-index:3}' +
-    '.mazer-cell{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:0;overflow:hidden;background:#263238;border:1px solid #020617}' +
-    '.mazer-inner-cell{display:block;position:relative;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden}' +
-    '.mazer-mirror-triangle{position:absolute;inset:0;display:block;z-index:2}' +
+    '.mazer-cell{overflow:hidden;background:#263238;border:1px solid #020617}' +
+    '.mazer-inner-cell{position:absolute;overflow:hidden}' +
+    '.mazer-mirror-triangle{position:absolute;top:0;right:0;bottom:0;left:0;z-index:2}' +
     '.mazer-cell-mirror:after{content:"";position:absolute;left:16.666%;top:16.666%;width:94.281%;height:0;box-sizing:border-box;border-top:3px solid #93c5fd;transform-origin:left center;z-index:2}' +
     '.mazer-cell-mirror-slash:after{left:16.666%;top:83.333%;transform:rotate(-45deg)}' +
     '.mazer-cell-mirror-backslash:after{left:16.666%;top:16.666%;transform:rotate(45deg)}' +

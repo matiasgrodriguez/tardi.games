@@ -6,12 +6,12 @@
   "scripts": {
     "build": "tardi-build",
     "predev": "npm update @juxhouse/tardi-build @juxhouse/tardi-core || true",
-    "dev": "tardi-build dev"
+    "dev": "node ../../scripts/tardi-dev.cjs"
   },
   "dependencies": {
     "@juxhouse/tardi-core": "*"
   },
   "devDependencies": {
-    "@juxhouse/tardi-build": "*"
+    "@juxhouse/tardi-build": "^0.2.1"
   }
 }
