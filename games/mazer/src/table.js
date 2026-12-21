@@ -63,7 +63,7 @@ import { createMazerMatch, getGuessPoints } from './shared/mazer-round.js'
     content.appendChild(sidePanel)
     sidePanel.appendChild(matchInfo)
     sidePanel.appendChild(scoreboard)
-    departureNotice = createDepartureNotice(sidePanel)
+    departureNotice = createDepartureNotice(boardHost)
     render()
 
   }
@@ -739,14 +739,14 @@ import { createMazerMatch, getGuessPoints } from './shared/mazer-round.js'
       ':root{font-size:calc(6px + 1.2vmin)}' +
       'html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#f8fafc;font-family:Arial,sans-serif}' +
       '.mazer-table{width:100%;height:100%;box-sizing:border-box;padding:2.4vw;display:block;background-color:#101820}' +
-      '.mazer-table-simulating .mazer-board-host{animation:mazer-table-fire 180ms linear 1}' +
+      '.mazer-table-simulating .mazer-board{animation:mazer-table-fire 180ms linear 1}' +
       '.mazer-header{height:8%;min-height:0}' +
       '.mazer-status{margin:.5vw 0 0;font-size:1.8rem;line-height:1.18;color:#d5f3e5}' +
       '.mazer-countdown{position:absolute;top:2.4vw;right:2.4vw;min-width:8vw;height:8vw;border:4px solid #38bdf8;border-radius:8px;background:#0f172a;color:#f8fafc;font-size:4.7rem;line-height:8vw;text-align:center;font-weight:900}' +
       '.mazer-countdown-low{border-color:#f97316;color:#fed7aa}' +
       '.mazer-countdown-hidden{display:none}' +
       '.mazer-content{height:92%;white-space:nowrap}' +
-      '.mazer-board-host{display:inline-block;vertical-align:top;width:68%;height:100%}' +
+      '.mazer-board-host{position:relative;display:inline-block;vertical-align:top;width:68%;height:calc(100% - 3rem);margin-top:3rem}' +
       '.mazer-side{display:inline-block;vertical-align:top;width:29%;height:100%;margin-left:2%;box-sizing:border-box}' +
       '.mazer-panel-title{margin:0 0 1vw;font-size:1.7rem;line-height:1;color:#7dd3fc;text-transform:uppercase}' +
       '.mazer-match-info,.mazer-scoreboard{border:3px solid #334155;border-radius:0;background:#0f172a;padding:1.4vw;margin:0 .6vw 2.1vw 0;box-shadow:.6vw .6vw 0 #020617;box-sizing:border-box}' +
@@ -755,7 +755,7 @@ import { createMazerMatch, getGuessPoints } from './shared/mazer-round.js'
       '.mazer-score-name{float:left;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       '.mazer-score-value{float:right;color:#fde047}' +
       departureNoticeStyles +
-      '.mazer-table .mazer-departure-notice{right:3.4vw;bottom:3vw;max-width:26vw;font-size:1.1rem}' +
+      '.mazer-table .mazer-departure-notice{font-size:1.1rem}' +
       '@keyframes mazer-table-fire{0%{filter:brightness(1)}35%{filter:brightness(1.7)}100%{filter:brightness(1)}}'
     document.head.appendChild(style)
   }

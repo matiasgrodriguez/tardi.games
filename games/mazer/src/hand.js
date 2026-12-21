@@ -15,7 +15,6 @@ import { clearNode, createNode, createVariedTileBackground, getVisibleLaserCellC
 
   var root = createNode('main', 'mazer-hand')
   var header = createNode('header', 'mazer-header')
-  var titleRow = createNode('div', 'mazer-title-row')
   var title = createNode('h1', 'mazer-title')
   var roundInfo = createNode('div', 'mazer-round-info')
   var roundLabel = createNode('p', 'mazer-round-label')
@@ -31,15 +30,13 @@ import { clearNode, createNode, createVariedTileBackground, getVisibleLaserCellC
     interactive: true,
     onTargetSelected: onBoardTargetSelected,
   })
-  var departureNotice
+  var departureNotice = createDepartureNotice(boardHost)
 
   installStyles()
   root.style.backgroundImage = createVariedTileBackground({ r: 24, g: 33, b: 40 }, 18, 41, 1)
   document.body.appendChild(root)
   root.appendChild(header)
-  header.appendChild(titleRow)
-  titleRow.appendChild(title)
-  departureNotice = createDepartureNotice(titleRow)
+  header.appendChild(title)
   header.appendChild(roundInfo)
   roundInfo.appendChild(roundLabel)
   roundInfo.appendChild(countdown)
@@ -396,10 +393,9 @@ import { clearNode, createNode, createVariedTileBackground, getVisibleLaserCellC
       ':root{font-size:calc(6px + 1.2vmin)}' +
       'html,body{margin:0;width:100%;height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;background:#1f2329;color:#f8fafc;font-family:Arial,sans-serif}' +
       '.mazer-hand{width:100%;min-height:100vh;box-sizing:border-box;padding:14px;display:block;background-color:#182128}' +
-      '.mazer-hand-simulating .mazer-board-host{animation:mazer-hand-fire 180ms linear 1}' +
-      '.mazer-header{position:relative;box-sizing:border-box;min-height:76px;padding-right:80px}' +
-      '.mazer-title-row{display:flex;align-items:center;gap:8px;min-height:26px}' +
-      '.mazer-title{flex:none;display:block;overflow-wrap:anywhere;margin:0;font-size:2.2rem;line-height:1;font-weight:900}' +
+      '.mazer-hand-simulating .mazer-board{animation:mazer-hand-fire 180ms linear 1}' +
+      '.mazer-header{position:relative;box-sizing:border-box;min-height:76px;padding:0 80px 26px 0}' +
+      '.mazer-title{display:block;overflow-wrap:anywhere;margin:0;font-size:2.2rem;line-height:1;font-weight:900}' +
       '.mazer-round-info{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:4px;font-size:1rem;line-height:1.3}' +
       '.mazer-round-label{margin:0;color:#7dd3fc}' +
       '.mazer-status{margin:4px 0 0;font-size:1.25rem;line-height:1.2;color:#d5f3e5}' +
@@ -408,7 +404,7 @@ import { clearNode, createNode, createVariedTileBackground, getVisibleLaserCellC
       '.mazer-countdown-hidden{visibility:hidden}' +
       '.mazer-status{overflow-wrap:anywhere}' +
       '.mazer-status-measure{position:absolute;left:0;right:80px;top:0;visibility:hidden;pointer-events:none}' +
-      '.mazer-board-host{margin-top:6px;width:100%}' +
+      '.mazer-board-host{position:relative;margin-top:6px;width:100%}' +
       '.mazer-panels{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;padding-bottom:4px}' +
       '.mazer-panels-hidden{display:none}' +
       '.mazer-match-info,.mazer-scoreboard{flex:1 1 150px;min-width:0;box-sizing:border-box;border:2px solid #334155;background:#0f172a;padding:10px;box-shadow:3px 3px 0 #020617;overflow-wrap:anywhere}' +
@@ -418,9 +414,7 @@ import { clearNode, createNode, createVariedTileBackground, getVisibleLaserCellC
       '.mazer-score-name{flex:1;min-width:0;overflow-wrap:anywhere}' +
       '.mazer-score-value{flex:none;color:#fde047}' +
       departureNoticeStyles +
-      '.mazer-hand .mazer-departure-notice{position:static;min-width:0;font-size:11px}' +
-      '.mazer-hand .mazer-departure-notice > span{display:flex;gap:.3em;overflow:hidden;white-space:nowrap}' +
-      '.mazer-hand .mazer-departure-notice bdi{min-width:0;overflow:hidden;text-overflow:ellipsis}' +
+      '.mazer-hand .mazer-departure-notice{font-size:11px}' +
       '@media(max-width:240px){' +
         '.mazer-hand{padding:10px}' +
       '}' +
