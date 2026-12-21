@@ -56,7 +56,7 @@ function matchHarness(playerCount, sharedScreen = true) {
     createMazerMatch: () => rounds.createMazerMatch(seeded(17)),
     createNode: (...args) => { assert(sharedScreen, 'hidden Table must not create UI nodes'); return node(...args) }, createVariedTileBackground: () => '', clearNode() {},
     createMazerBoard: () => ({ element: node(), render() {} }),
-    document: { body: node(), head: node(), createElement: node },
+    document: { body: node(), head: node(), createElement: node, createTextNode: textContent => ({ textContent }) },
     Date: { now: () => now },
     window: {
       setTimeout(fn, delay) { const id = ++nextTimer; timers.set(id, { fn, at: now + delay }); return id },

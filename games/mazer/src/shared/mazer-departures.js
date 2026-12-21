@@ -33,13 +33,19 @@ export function createDepartureNotice(parent) {
 
   function show(departed) {
     var message
+    var name
     if (!departed.length) return
 
     clear()
     message = createNode('span', '')
-    message.textContent = departed.length === 1
-      ? departed[0].nick + ' left.'
-      : String(departed.length) + ' players left.'
+    if (departed.length === 1) {
+      name = createNode('bdi', '')
+      name.textContent = departed[0].nick
+      message.appendChild(name)
+      message.appendChild(document.createTextNode(' left.'))
+    } else {
+      message.textContent = String(departed.length) + ' players left.'
+    }
     notice.appendChild(message)
     timerId = window.setTimeout(clear, NOTICE_MS)
   }
