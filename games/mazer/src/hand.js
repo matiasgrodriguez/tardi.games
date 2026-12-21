@@ -1,5 +1,6 @@
 import { joinMatch, sendToTable } from '@juxhouse/tardi-core/hand'
 import { createMazerBoard } from './shared/mazer-board.js'
+import { createDepartureNotice, departureNoticeStyles, getDepartedPlayers } from './shared/mazer-departures.js'
 import { clearNode, createNode, createVariedTileBackground, getVisibleLaserCellCount, isValidTarget } from './shared/mazer-geometry.js'
 
 ;(function () {
@@ -29,6 +30,7 @@ import { clearNode, createNode, createVariedTileBackground, getVisibleLaserCellC
     interactive: true,
     onTargetSelected: onBoardTargetSelected,
   })
+  var departureNotice = createDepartureNotice(header)
 
   installStyles()
   root.style.backgroundImage = createVariedTileBackground({ r: 24, g: 33, b: 40 }, 18, 41, 1)
@@ -53,10 +55,14 @@ import { clearNode, createNode, createVariedTileBackground, getVisibleLaserCellC
   joinMatch({ onStateChange: onStateChange })
 
   function onStateChange(envelope) {
+    var previous = getTableState()
     var state = envelope.messageFromTable
     var myGuess
 
     latestEnvelope = envelope
+
+    if (!state || !state.players.length) departureNotice.clear()
+    else if (previous) departureNotice.show(getDepartedPlayers(previous.players, state.players))
 
     if (state && state.round) {
       myGuess = state.round.guessesByPlayerId[envelope.playerId]
@@ -407,6 +413,8 @@ import { clearNode, createNode, createVariedTileBackground, getVisibleLaserCellC
       '.mazer-score-row{display:flex;align-items:baseline;gap:8px;margin:6px 0;font-size:1.3rem;line-height:1.3}' +
       '.mazer-score-name{flex:1;min-width:0;overflow-wrap:anywhere}' +
       '.mazer-score-value{flex:none;color:#fde047}' +
+      departureNoticeStyles +
+      '.mazer-hand .mazer-departure-notice{right:0;top:0;width:74px;font-size:11px}' +
       '@media(max-width:240px){' +
         '.mazer-hand{padding:10px}' +
       '}' +

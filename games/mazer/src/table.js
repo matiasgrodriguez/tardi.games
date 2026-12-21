@@ -1,5 +1,6 @@
 import { startMatch, sendToAllHands, endMatch, hasSharedScreen } from '@juxhouse/tardi-core/table'
 import { createMazerBoard } from './shared/mazer-board.js'
+import { createDepartureNotice, departureNoticeStyles, getDepartedPlayers } from './shared/mazer-departures.js'
 import { BOARD_SIZE, clearNode, createNode, createVariedTileBackground, getVisibleLaserCellCount, isValidTarget, targetsEqual } from './shared/mazer-geometry.js'
 import { createMazerMatch, getGuessPoints } from './shared/mazer-round.js'
 
@@ -36,6 +37,7 @@ import { createMazerMatch, getGuessPoints } from './shared/mazer-round.js'
   var matchInfo = null
   var scoreboard = null
   var board = null
+  var departureNotice = null
 
   if (sharedScreen) {
     root = createNode('main', 'mazer-table')
@@ -61,6 +63,7 @@ import { createMazerMatch, getGuessPoints } from './shared/mazer-round.js'
     content.appendChild(sidePanel)
     sidePanel.appendChild(matchInfo)
     sidePanel.appendChild(scoreboard)
+    departureNotice = createDepartureNotice(sidePanel)
     render()
 
   }
@@ -71,7 +74,15 @@ import { createMazerMatch, getGuessPoints } from './shared/mazer-round.js'
   })
 
   function onPlayersChange(event) {
+    var previousPlayers = players
+    var departed
+    var index
+
     players = (event.players || []).slice()
+    departed = getDepartedPlayers(previousPlayers, players)
+    for (index = 0; index < departed.length; index += 1) {
+      removePlayerState(departed[index].playerId)
+    }
     ensureScores()
 
     if (players.length < 1) {
@@ -84,12 +95,28 @@ import { createMazerMatch, getGuessPoints } from './shared/mazer-round.js'
       return
     }
 
-    if (phase === 'guessing' && countEligibleConnectedPlayers() > 0 && allEligiblePlayersGuessed()) {
+    if (departureNotice) departureNotice.show(departed)
+
+    if (phase === 'guessing' && allEligiblePlayersGuessed()) {
       resolveRound('all_guessed')
       return
     }
 
     broadcast()
+  }
+
+  function removePlayerState(playerId) {
+    delete scoresByPlayerId[playerId]
+    if (round) {
+      round.eligiblePlayerIds = round.eligiblePlayerIds.filter(function (id) {
+        return id !== playerId
+      })
+      delete round.guessesByPlayerId[playerId]
+      delete round.pointsByPlayerId[playerId]
+    }
+    winners = winners.filter(function (player) {
+      return player.playerId !== playerId
+    })
   }
 
   function onMessage(event) {
@@ -502,29 +529,14 @@ import { createMazerMatch, getGuessPoints } from './shared/mazer-round.js'
 
   function allEligiblePlayersGuessed() {
     var index
-    var playerId
-    var connected = 0
 
-    if (!round) return false
+    if (!round || round.eligiblePlayerIds.length === 0) return false
 
     for (index = 0; index < round.eligiblePlayerIds.length; index += 1) {
-      playerId = round.eligiblePlayerIds[index]
-      if (!isCurrentPlayer(playerId)) continue
-      connected += 1
-      if (!round.guessesByPlayerId[playerId]) return false
+      if (!round.guessesByPlayerId[round.eligiblePlayerIds[index]]) return false
     }
 
-    return connected > 0
-  }
-
-  function countEligibleConnectedPlayers() {
-    var count = 0
-    var index
-    if (!round) return 0
-    for (index = 0; index < round.eligiblePlayerIds.length; index += 1) {
-      if (isCurrentPlayer(round.eligiblePlayerIds[index])) count += 1
-    }
-    return count
+    return true
   }
 
   function isCurrentPlayer(playerId) {
@@ -643,6 +655,7 @@ import { createMazerMatch, getGuessPoints } from './shared/mazer-round.js'
 
   function resetToWaiting() {
     stopEverything()
+    if (departureNotice) departureNotice.clear()
     phase = 'waiting_for_players'
     resolvedShots = []
     match = null
@@ -741,6 +754,8 @@ import { createMazerMatch, getGuessPoints } from './shared/mazer-round.js'
       '.mazer-score-row{display:block;overflow:hidden;margin:.8vw 0;font-size:1.7rem;line-height:1.2}' +
       '.mazer-score-name{float:left;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       '.mazer-score-value{float:right;color:#fde047}' +
+      departureNoticeStyles +
+      '.mazer-table .mazer-departure-notice{right:3.4vw;bottom:3vw;max-width:26vw;font-size:1.1rem}' +
       '@keyframes mazer-table-fire{0%{filter:brightness(1)}35%{filter:brightness(1.7)}100%{filter:brightness(1)}}'
     document.head.appendChild(style)
   }
